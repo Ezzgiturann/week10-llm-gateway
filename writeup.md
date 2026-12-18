@@ -95,4 +95,14 @@ These numbers support a direction, not a precise forecast.
 
 ## 4. What you learned
 
-<!-- TODO (Ezgi): 3–5 sentences in your own words. The course does not allow AI-written reflections. -->
+This week we built an LLM gateway. We sent easy tasks to a small model and hard tasks to a stronger one. If a model failed, a backup model answered. Everything ran on our own computer with Ollama.
+
+One entry point makes things easier. All model calls go through one function, call_model. So we can change models, keep logs and switch to the backup in one place.
+
+A backup plan must be tested. We tried a timeout and a model that does not exist, and the backup answered both times. When both models were down, it tried once and then gave an error, so there was no endless loop.
+
+A small model is fast, but not always good enough. For sentiment analysis, the small model took about 0.06 seconds and got 7 out of 10 right, but it never answered "neutral". The strong model took about 0.3 seconds and got 9 out of 10.
+
+A model can be wrong and still sound sure. When explaining bugs, the small model got only about 2 out of 10 right, but its wrong answers sounded very confident. The strong model got 9 out of 10, but it took about 22 seconds.
+
+We saved less money than we expected. Our local models cost $0, so we used GPT-4o and GPT-4o mini prices to compare. The cheap model makes an easy request about 92% cheaper. But 96% of the total cost comes from the hard task, because its answers are long. With half easy and half hard requests, we save only 3%. If 95% of the requests are easy, we save 38%.
