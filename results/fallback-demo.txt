@@ -1,0 +1,15 @@
+$ HARD_TIMEOUT=2 python gateway_app.py   # primary cannot finish in 2s -> timeout
+[easy] model=ollama/llama3.2:1b latency=0.54s fell_back=False
+  ! ollama/llama3.1:8b failed (Timeout); falling back to ollama/gemma4:e4b-it-qat
+[hard] model=ollama/gemma4:e4b-it-qat latency=63.37s fell_back=True
+
+$ HARD_MODEL=ollama/no-such-model python gateway_app.py   # primary errors
+[easy] model=ollama/llama3.2:1b latency=0.44s fell_back=False
+  ! ollama/no-such-model failed (NotFoundError); falling back to ollama/gemma4:e4b-it-qat
+[hard] model=ollama/gemma4:e4b-it-qat latency=51.74s fell_back=True
+
+$ HARD_MODEL=ollama/no-such-model FALLBACK_MODEL=ollama/also-missing python gateway_app.py   # both fail -> no loop
+[easy] model=ollama/llama3.2:1b latency=0.48s fell_back=False
+  ! ollama/no-such-model failed (NotFoundError); falling back to ollama/also-missing
+    raise RuntimeError(f"all models failed: {attempted}") from exc
+RuntimeError: all models failed: ('ollama/no-such-model', 'ollama/also-missing')

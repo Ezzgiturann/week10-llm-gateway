@@ -1,22 +1,29 @@
-# Starter — LLM Gateway & Routing
+# Week 10 — LLM Gateway & Task-Aware Routing
 
-A skeleton with two LLM tasks (easy: sentiment, hard: bug-explanation) routed through one
-`call_model` choke point via **LiteLLM**. You fill in the routing and fallback.
+Two LLM tasks (easy: sentiment, hard: bug explanation) go through one `call_model()`
+choke point via **LiteLLM**, with task-aware routing and a loop-safe fallback.
 
-## Setup
+## Prerequisites
+- Python 3.12, [Ollama](https://ollama.com) running locally
+- Models: `ollama pull llama3.2:1b && ollama pull llama3.1:8b && ollama pull gemma4:e4b-it-qat`
+
+## Install & run
 ```bash
-pip install -r requirements.txt
-# set the keys your providers need, e.g.:
-export OPENAI_API_KEY=...
-python gateway_app.py
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt pytest
+python gateway_app.py     # two demo calls
+python measure.py         # 10 inputs per task + baselines -> results/
+pytest                    # routing + fallback tests (no models needed)
 ```
-Tip: point `EASY_MODEL` at a local **Ollama** model (`ollama/llama3.1:8b`) to keep the
-easy task's cost at $0.
 
-## Your job (in `gateway_app.py`)
-- `route()` — send the easy task to `EASY_MODEL`, the hard task to `HARD_MODEL`.
-- `call_model()` — fall back to `FALLBACK_MODEL` on error/timeout (guard against loops).
-- Measure latency + cost across 10 inputs per task and recommend a routing policy.
+## Configuration (env vars — no keys are committed)
+| Variable | Default |
+|---|---|
+| `EASY_MODEL` | `ollama/llama3.2:1b` |
+| `HARD_MODEL` | `ollama/llama3.1:8b` |
+| `FALLBACK_MODEL` | `ollama/gemma4:e4b-it-qat` |
+| `EASY_TIMEOUT` / `HARD_TIMEOUT` / `FALLBACK_TIMEOUT` | `30` / `120` / `180` s |
 
-## Files
-- `gateway_app.py` — the skeleton (two tasks + routing TODOs)
+For a hosted model, export its key (e.g. `OPENAI_API_KEY`) and set e.g. `HARD_MODEL=gpt-4o-mini`.
+
+Results and the routing recommendation: [`writeup.md`](writeup.md).
